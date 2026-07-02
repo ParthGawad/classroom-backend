@@ -9,9 +9,12 @@ router.get('/', async(req,res)=>{
     try{
         const {search, department, page = 1, limit = 10} = req.query;
 
-        const currentPage = Math.max(1, +page)
-        const limitPerPage = Math.max(1, +limit)
+        // const currentPage = Math.max(1, +page)
+        // const limitPerPage = Math.max(1, +limit)
         
+        const currentPage = Math.max(1, parseInt(page as string) || 1);
+        const limitPerPage = Math.min(Math.max(1, parseInt(limit as string) || 10), 100);
+
         const offset = (currentPage - 1) * limitPerPage
         const filterConditions = []
 
@@ -25,11 +28,10 @@ router.get('/', async(req,res)=>{
             )
         }
 
-        // if deparment filter exists, match department name
+        //It blocks any sql injects & if deparment filter exists, it matches department name
         if (department) {
-            filterConditions.push(
-                ilike(departments.name, `%${department}%`)
-            )
+            const deptPattern = `%${String(department).replace(/[%_]/g,'\\$&')}%`;
+            filterConditions.push(ilike(departments.name, deptPattern));
         }
 
         // combine all filters using AND if any exist

@@ -18,6 +18,7 @@ app.listen(PORT, () => {
 });
 
 // Enable CORS for all routes
+if (!process.env.FRONTEND_URL) throw new Error('FRONTEND_URL is not defined');
 app.use(cors({
   origin : process.env.FRONTEND_URL || 'http://localhost:3000',
   methods : ['GET','POST','PUT','DELETE'],
